@@ -533,7 +533,7 @@ integration time. We note the user that in the case of the MEGARA CCD (a
 using two diagonally-opposed amplifiers (to speed up the reading process
 while minimizing electronic cross-talk), the bias is slightly different
 in the upper and bottom halves of the image. Note that the Readout Noise
-(RoN) should be around 2 e\ :sup:`–` in all cases.
+(RoN) should be around 3 e\ :sup:`–` in all cases.
 
 This recipe processes a set of bias images obtained in Bias Image
 instrument mode. The zero level of each row is subtracted, and the images are
