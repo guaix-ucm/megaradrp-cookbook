@@ -39,8 +39,8 @@ with each flag. For example, for the wavelength calibration of the cookbook:
    :class: my-special-block no-copybutton
 
    ... megaradrp.recipes.calibration.arc - INFO - start arc recipe QC
-   ... megaradrp.recipes.calibration.arc - INFO - solutions with flag 'edge_deviation': 3 [287, 341, 609]
-   ... megaradrp.recipes.calibration.arc - INFO - solutions with flag 'interpolated': 34 [188, 213, 221, ...]
+   ... megaradrp.recipes.calibration.arc - INFO - solutions with flag 'edge_deviation': 4 [258, 299, 349, 488]
+   ... megaradrp.recipes.calibration.arc - INFO - solutions with flag 'interpolated': 61 [134, 137, 141, ...]
    ... megaradrp.recipes.calibration.arc - INFO - Result QC is QC.GOOD
    ... megaradrp.recipes.calibration.arc - INFO - end arc recipe QC
 
@@ -142,6 +142,89 @@ the fibers without trace in ``missing_fibers``. The fibers with an invalid
 solution, or without solution, are marked as invalid in the header of the
 extension ``FIBERS`` of the RSS (keyword ``FIBnnn_V``) and they are not
 resampled in wavelength: their spectra are 0.
+
+.. _Line_Width:
+
+Width of the arc lines
+----------------------
+
+The recipe **MegaraArcCalibration** measures the FWHM of the arc lines, along the
+spectral direction, with a Gaussian fit, in one of every three fibers. It uses
+only the bright lines that are isolated and not saturated. A smooth model,
+fitted to them, gives the FWHM in each pixel of the detector, in
+``fwhm_image.fits`` (**Figure 16b**). Its extension ``LINES`` has the lines
+measured (fiber, column, wavelength, FWHM and whether the line is used in the
+model).
+
+.. image:: _static/line_width.png
+   :width: 6.0in
+
+**Figure 16b:** Width of the arc lines of the cookbook (HR-R, ThNe). Left:
+``fwhm_image.fits``, in pixels. Right: FWHM of the lines of the fibers in the
+centre of the pseudo-slit, and the model in the central row of the detector.
+There are no lines in the first columns: there the model keeps the value of the
+nearest lines.
+
+The FWHM of the lines is then compared with a reference for the VPH and the
+lamp, measured in good arcs of the public archive of MEGARA and distributed with
+the DRP. There are references for the LCB. The index of the width is the median
+ratio between the FWHM of the lines and the reference: in all the detector, in
+its centre and in its corners. In good arcs it differs from 1 by 1-3 %, as in the
+arc of the cookbook:
+
+.. code-block:: console
+
+   (megara) $ grep "width of the lines" obsid3_WaveCalib_HR-R_results/processing.log
+
+.. code-block:: console
+   :class: my-special-block no-copybutton
+
+   ... megaradrp.recipes.calibration.arc - INFO - width of the lines relative to the reference LCB HR-R ThNe: 0.975, centre 1.0111, corners 0.9635
+
+If the index is over 1.07 in any of the zones, the recipe warns that the lines
+are wide: the spectrograph may have been out of focus, and the spectral
+resolution of the science images of that night is probably lower. If the total
+index is under 0.94, the reference may not apply. The index is
+informational, it does not change the QC of the calibration. It is stored in the
+field ``line_width`` of ``master_wlcalib.json`` and in the header of
+``fwhm_image.fits`` (``FWINDEX``, ``FWINDCEN`` and ``FWINDCOR``).
+
+.. _Broad_Lines:
+
+Shift of the broad lines
+------------------------
+
+The wavelengths of the calibration refer to the peak of the arc lines. The
+profile of an unresolved line in MEGARA is not symmetric, so its centroid is not
+at its peak. As a consequence, a line much broader than the instrumental
+profile appears shifted with respect to the narrow lines of the same
+velocity, whatever the way it is measured. The same happens with any line
+measured by its centroid. The narrow lines, such as those of the sky, are at
+their wavelength.
+
+The shift is small in HR-R and HR-I, within 2 km/s except at the reddest lines
+of HR-I (-6 km/s). In LR-R, LR-I and LR-Z it reaches between +10 and +24 km/s
+at the blue end, and between -4 and -8 km/s at the red end. In LR-B and in the
+MR VPHs it is between +2 and +8 km/s in the blue, and between -2 and -7 km/s in
+the red. It changes by 1-3 km/s from night to night.
+
+The arc recipe measures it in the isolated bright lines, and stores it in the
+field ``peak_centroid`` of ``master_wlcalib.json``. The wavelength solution does
+not change. This is the shift, in Å, of a very broad line at 6563 Å in the
+fiber 312 of the cookbook data:
+
+.. code-block:: python
+
+   import numina.types.structured as structured
+   from megaradrp.processing.peakcentroid import broad_line_shift
+
+   wlcalib = structured.open("obsid3_WaveCalib_HR-R_results/master_wlcalib.json")
+   shift = broad_line_shift(wlcalib, 6563.0, fiber=312)
+   print(shift)  # 0.0036, that is, 0.17 km/s
+
+The `documentation of the MEGARA DRP
+<https://megaradrp.readthedocs.io/en/stable/>`_ explains how to use it for the
+lines of intermediate width.
 
 Fiber flat
 ----------
@@ -250,7 +333,7 @@ part of the range.
 .. image:: _static/flatmask_fiberflat.png
    :width: 6.0in
 
-**Figure 16b:** The zero order of the VPH in the fiber flat of the cookbook
+**Figure 16c:** The zero order of the VPH in the fiber flat of the cookbook
 (HR-R). Left: bit 1 of ``FLATMASK`` in ``master_fiberflat.fits``, for each
 fiber. The band covers about 4 Å in each fiber, between 6607 and 6618 Å,
 and its wavelength changes along the pseudo-slit. Right: excess of light
@@ -283,21 +366,21 @@ humidity of the air.
 
 The lines of the flats are those of the air: a transmission computed line
 by line with HITRAN for a few metres of air follows them one by one
-(**Figure 16c**). The O\ :sub:`2` A and B bands, whose strength differs by
+(**Figure 16d**). The O\ :sub:`2` A and B bands, whose strength differs by
 a factor of about 15, give the same path, 3 to 4.7 m, in five sets of flats
 taken with different VPHs.
 
 .. image:: _static/lamp_tellurics.png
    :width: 6.0in
 
-**Figure 16c:** Telluric absorption in the flats of the commissioning (2017).
+**Figure 16d:** Telluric absorption in the flats of the commissioning (2017).
 Left: narrow structure of the mean flat of the halogen lamps (the flat
 divided by its running median of 25 Å, black), and the transmission of a
 path of air computed with HITRAN and fitted to it (orange): 4.3 m of air
 for the O\ :sub:`2` A band in MR-I, and 0.016 mm of precipitable water for
 the H\ :sub:`2`\ O band at 9300 Å in MR-Z. Right: median of the fibers of
 ``master_fiberflat.fits`` minus 1, without the absorption windows (grey),
-and with them, as in MEGARA DRP 0.30 (blue).
+and with them, as in the present version (blue).
 
 These absorptions are not part of the response of the instrument. If they
 were left in the fiber flat, dividing by it would add false emission
@@ -362,7 +445,7 @@ the WCS of the cube:
 Since the zero order of the VPH is at fixed columns of the detector, its
 wavelength changes from fiber to fiber. In the cube it is not a plane, but a
 band whose wavelength changes across the field of view, with a pattern that
-follows the position of the fibers in the pseudo-slit (**Figure 16d**). Use
+follows the position of the fibers in the pseudo-slit (**Figure 16e**). Use
 ``FLATMASK`` to find it before interpreting a spatial structure at those
 wavelengths.
 
@@ -374,7 +457,7 @@ wavelengths.
 .. image:: _static/flatmask_cube.png
    :width: 6.0in
 
-**Figure 16d:** Bit 1 of ``FLATMASK`` in the cube of M15 (nearest
+**Figure 16e:** Bit 1 of ``FLATMASK`` in the cube of M15 (nearest
 neighbour, 0.4 arcsec pixels). Left: mean wavelength of the planes flagged
 in each spaxel. It goes from 6609 Å at the top and bottom of the field of
 view to 6616 Å at its centre, following the position of the fibers in the

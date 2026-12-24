@@ -55,9 +55,11 @@ Full-frame FITS image products
    wavelength of the light approximately the same at each given pixel
    that when the instrument is well focused.
 
--  ``fwhm_image.fits`` (**MegaraArcCalibration**): Voronoi map of the FWHM
-   derived from the fits to the Gaussian profiles of all spectral lines
-   identified in the arc-lamp image.
+-  ``fwhm_image.fits`` (**MegaraArcCalibration**): FWHM of the lines of the
+   arc lamp along the spectral direction, in pixels, in each pixel of the
+   detector. It is a smooth model fitted to the Gaussian FWHM of the bright,
+   isolated and not saturated lines, which are listed in its extension
+   ``LINES`` (see :ref:`Line_Width`).
 
 RSS FITS image products
 -----------------------

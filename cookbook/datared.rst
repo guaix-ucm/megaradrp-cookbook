@@ -168,8 +168,8 @@ This process is illustrated below using the M15 data set as an example.
    ────────────── Megara DRP - Calibration Data Tree Initialization ───────────────
    Creating calibration data tree structure under base path: calibrations
    Downloading calibration data from:
-   https://zenodo.org/records/24321742/files/guaix-ucm/megaradrp-calibrations-2026.
-   11.17.zip
+   https://zenodo.org/records/25537753/files/guaix-ucm/megaradrp-calibrations-2026.
+   12.22.zip
    32 new files, 0 unchanged, 0 with other contents, in calibrations/MEGARA
    Installed 32 files in calibrations/MEGARA
    Creating new configuration file:
@@ -206,7 +206,7 @@ records the calibration tree and the dataset of calibrations installed in it
 
 The execution of ``megaradrp-inittree`` automatically downloads the dataset
 of calibrations distributed with the DRP, stored at `Zenodo
-<https://zenodo.org/records/24321742>`_ (megaradrp-calibrations 2026.11.17).
+<https://zenodo.org/records/25537753>`_ (megaradrp-calibrations 2026.12.22).
 These files are installed directly under ``calibrations/MEGARA``:
 
 - ``LinesCatalog``: the catalogues of the lines of the arc lamps, one per VPH
@@ -225,6 +225,13 @@ the user, for the two different epochs of the instrument:
 
 - ``ca3558e3-e50d-4bbc-86bd-da50a0998a48``: for images obtained before February 2026
 - ``9f3fecbf-376c-47ae-a188-313b7d829104``: for images obtained after February 2026
+
+.. note::
+
+   If you already have a calibration tree with a previous dataset, install the
+   new one in a new directory, with ``megaradrp-inittree --base-path``:
+   otherwise the files of the previous dataset would remain in the tree.
+   ``numina run`` warns if the dataset installed is not the current one.
 
 .. warning::
 
@@ -526,13 +533,22 @@ integration time. We note the user that in the case of the MEGARA CCD (a
 using two diagonally-opposed amplifiers (to speed up the reading process
 while minimizing electronic cross-talk), the bias is slightly different
 in the upper and bottom halves of the image. Note that the Readout Noise
-(RoN) should be around 2 e\ :sup:`–` in all cases.
+(RoN) should be around 3 e\ :sup:`–` in all cases.
 
 This recipe processes a set of bias images obtained in Bias Image
-instrument mode. Images are corrected from overscan and trimmed to the
-physical size of the detector. Then, they are corrected from Bad-pixels
-Mask, if the BPM is available and finally, images are stacked using the
-median.
+instrument mode. The zero level of each row is subtracted, and the images are
+trimmed to the physical size of the detector. Then, they are corrected from
+Bad-pixels Mask, if the BPM is available and finally, images are stacked using
+the median.
+
+The zero level of a row is the mean of 30 columns of its prescan, the pixels
+read before those of the image, smoothed along 101 rows. Up to the version 0.30
+of the MEGARA DRP it was measured in the overscan, read after the image, which
+in bright images keeps some charge of the row. The two methods differ by 0.7-0.8
+ADU, so **a master bias must be made with the same method as the images that it
+corrects**. The recipes warn if the master bias was made with version 0.30 or
+earlier: make it again. The method is in the keyword ``OVSCMETH`` of the
+images.
 
 The content of the file ``0_Bias.yaml`` for the M15 data is the following:
 
@@ -589,9 +605,9 @@ original files (stored under the ``data`` subdirectory).
 
 **Figure 4:** Example of a MEGARA master bias as created by the
 **MegaraBiasImage** recipe. Note that this image was obtained with the
-MEGARA DRP ver. 0.9. Later versions fit a spline to the overscan regions of
-both amplifiers (instead of adopting a constant value) so the resulting image
-is typically flatter than the example shown here.
+MEGARA DRP ver. 0.9, which subtracted a constant value from the image of each
+amplifier. The present version subtracts the zero level of each row, so the
+resulting image is typically flatter than the example shown here.
 
 The user needs to copy the file ``master_bias.fits`` to the calibration tree at
 ``calibrations/MEGARA/ca3558e3-e50d-4bbc-86bd-da50a0998a48/MasterBias/``:
@@ -609,6 +625,35 @@ The user needs to copy the file ``master_bias.fits`` to the calibration tree at
 
       (megara) $ cp obsid0_Bias_results/master_bias.fits \
          calibrations/MEGARA/9f3fecbf-376c-47ae-a188-313b7d829104/MasterBias/
+
+.. _Gain:
+
+Gain
+~~~~
+
+After the subtraction of the bias, all the recipes convert the images from ADU
+to electrons (``BUNIT = 'ELECTRON'``). The gain depends on the amplifier, and on
+the readout mode of the image, given by the keyword ``RSPEED``:
+
+========  ============================  ============================
+RSPEED    Amplifier 1 (lower half)      Amplifier 2 (upper half)
+========  ============================  ============================
+``SLOW``  1.76 e\ :sup:`-`/ADU          1.63 e\ :sup:`-`/ADU
+``FAST``  3.70 e\ :sup:`-`/ADU          3.43 e\ :sup:`-`/ADU
+========  ============================  ============================
+
+The images of the cookbook were read in ``SLOW`` mode. The gains applied are
+written in the ``HISTORY`` of the images. The bias images and the images that
+they correct should be read in the same mode; the recipes warn if they are not.
+
+.. warning::
+
+   The versions of the MEGARA DRP before 0.31 used 1.73 and 1.60
+   e\ :sup:`-`/ADU for all the images. A ``master_sensitivity.fits`` made with
+   them must not be used with images reduced with the version 0.31 or later, nor
+   the other way round: the flux would be wrong by 2 % in ``SLOW`` images, and
+   by a factor of 2.1 in ``FAST`` images. Reduce the standard star again with the
+   version used for the science images.
 
 Dark image
 ~~~~~~~~~~
@@ -630,12 +675,30 @@ CCD) whose response could not be corrected by means of using calibration images
 such as dark frames or flat-field images. These pixels, commonly called either
 dead or hot pixels, should be identified and masked so their expected signal
 could be derived using dithered images or, alternatively, locally interpolated.
-The user is provided with a Bad-Pixels Mask (BPM) named ``master_bpm.fits.gz``
-and located at
-``calibrations/MEGARA/ca3558e3-e50d-4bbc-86bd-da50a0998a48/MasterBPM/`` that
-was generated as part of the AIV activities by processing a set of defocused
-continuum flat images.  Currently, MEGARA presents only one (partial) bad
-column of 120 pixels in length.
+The user is provided with a Bad-Pixels Mask (BPM) for each epoch of the
+instrument, in ``calibrations/MEGARA/MasterBPM/``, installed by
+``megaradrp-inittree`` with the rest of the dataset of calibrations. The mask was
+generated as part of the AIV activities by processing a set of defocused
+continuum flat images. It has only one (partial) bad column, of 121 pixels in
+length. In the datasets previous to 2026.12.22 the masks were displaced by one
+row.
+
+The value of each pixel of the mask is a sum of flags: 1 (dead), 2 (low
+response), 4 (hot), 8 (reduced response) and 16 (warm), and 0 in the good pixels.
+The recipes interpolate along the row the pixels that are dead, hot or have low
+response. The others are only counted in the ``HISTORY`` of the images.
+
+A mask can also be a table of defects, a text file in ECSV format with the
+region of the detector, the flags and the dates of each defect, so that each
+image is corrected only from the defects present on its date. The `documentation
+of the MEGARA DRP <https://megaradrp.readthedocs.io/en/stable/>`_ describes the
+format. To use another mask, a table or a FITS image, place it in the ``data``
+subdirectory and add it to the requirements of the observation-result file:
+
+.. code-block:: yaml
+
+   requirements:
+     master_bpm: my_defects.ecsv
 
 Slit Flat correction
 ~~~~~~~~~~~~~~~~~~~~
@@ -870,9 +933,8 @@ Then the recipe is run by doing:
 
    (megara) $ numina run 2_ModelMap.yaml
 
-This processing step might take several minutes (from 10-40 min.)
-depending on the hardware used. When a model map is used the running
-times of the subsequent processing steps also increase by 2-5 minutes.
+This processing step takes a few minutes, depending on the hardware used.
+When a model map is used, the subsequent processing steps are also slower.
 
 The images are processed as in the Trace Map recipe. In this case, the
 approximate central position of the fibers is obtained from the
@@ -897,6 +959,29 @@ Three parameters control the fit of the profiles:
 ``smooth_widths`` (default ``2``)
    Before the last fit, the widths are replaced by their running median over
    the fibers, with this half size (in fibers). ``0`` does not smooth them.
+
+The profile of the fibers is chosen with the parameter ``model`` (default
+``gaussbox``, the gaussian convolved with a square), and its arguments are
+given in ``model_kwargs``. Towards the ends of the pseudo-slit, the fibers have
+a tail on the side of the centre of the slit, that reaches the next fiber with
+up to a few per cent of the peak. In the flats, with light in all the fibers, the
+fit takes this tail as light of the next fiber, and later a part of the flux
+of a bright fiber is extracted in its neighbour. The profile ``gaussboxtail``
+includes the tail, which with ``tail: auto`` is measured in the flat itself, at
+the gaps between the pseudo-slit boxes:
+
+.. code-block:: yaml
+
+   requirements:
+     model: gaussboxtail
+     model_kwargs: {tail: auto}
+
+It is useful when a faint fiber is next to a bright one, near the ends of the
+pseudo-slit. The tail changes with the temperature and with the focus of the
+spectrograph, so the flats must be of the same night as the images to extract.
+The recipes warn if they are not, or if the temperatures differ by more than 3 K
+or the focus by more than 150 units. In the cookbook, the default profile is
+used.
 
 The recipe then checks the geometry of the model map: the centres of the
 profiles must not cross, they must be parallel to those of the neighbouring
@@ -1021,13 +1106,13 @@ trace map or a model map:
 .. code-block:: console
    :class: my-special-block no-copybutton
 
-   extraction_offset: [2.5340, 0.000130587]
-   uncertainty: [0.0008, 8.26e-07]
+   extraction_offset: [2.5340, 0.0001306]
+   uncertainty: [0.0008, 8.28e-07]
    reliable: True
-   alias contrast: 99766.2, bootstrap: 100.0%
-   fibers with signal: 622, width scale: 1.20
+   alias contrast: 100412.1, bootstrap: 100.0%
+   fibers with signal: 622, effective illuminated fibers: 610.7, width scale: 1.20
    offset of each band (columns: c0 +- error):
-       38- 102: +2.732 +- 0.007
+       38- 102: +2.732 +- 0.006
       302- 366: +2.703 +- 0.004
       ...
      3730-3794: +2.393 +- 0.003
@@ -1052,14 +1137,17 @@ fits best is searched. The result is the offset (``c0``) and its change
 along the slit (``c1``), the coefficients of a polynomial in the position
 of the traces in the reference column, the same format as
 ``extraction_offset``. The tool also says whether the measurement is
-reliable: it may not be in images with little light in the fibers, or
-where the light of the fibers is not smooth along the slit.
+reliable: it may not be in images with little light in the fibers, with
+light in fewer than 20 fibers (a point source without sky, for example), or
+where the light of the fibers is not smooth along the slit. The offset is
+searched between -8 and +8 pixels, and the range is extended up to -24 and +24
+pixels if the best value is near its limits.
 
-In the twilight flat, acquisition, standard star and science recipes
-(**MegaraTwilightFlatImage**, **MegaraLcbAcquisition**,
-**MegaraLcbStdStar**, **MegaraMosStdStar**, **MegaraLcbImage** and
-**MegaraMosImage**), the offset can be measured automatically in each
-input image with:
+In the arc, twilight flat, acquisition, standard star and science recipes
+(**MegaraArcCalibration**, **MegaraTwilightFlatImage**,
+**MegaraLcbAcquisition**, **MegaraLcbStdStar**, **MegaraMosStdStar**,
+**MegaraLcbImage** and **MegaraMosImage**), the offset can be measured
+automatically in each input image with:
 
 .. code-block:: yaml
 
@@ -1071,9 +1159,9 @@ image the mean of the reliable measurements. It warns if the offsets of the
 images differ by more than 0.3 pixels (the images should then be reduced
 separately), and uses an offset of 0 if no measurement is reliable. The
 offset applied is written in the ``HISTORY`` of the products and in the
-``processing.log``. The arc and fiber flat recipes do not accept ``auto``:
-the arc lines are not a smooth spectrum, and the flats are usually the
-images used to compute the traces.
+``processing.log``. In the arc recipe, ``auto`` allows using the traces of
+another night. The fiber flat recipe does not accept ``auto``: the flats are
+usually the images used to compute the traces.
 
 In this case, the observation-result file is called ``3_WaveCalib.yaml``.
 In the example below, three frames for arc lamp exposures are included
@@ -1134,7 +1222,19 @@ quality of the wavelength calibration, ``GOOD``, ``PARTIAL`` or ``BAD``
 resampled in wavelength by the later recipes. The fibers without a trace
 (for example, those that a model map does not fit) are listed in
 ``missing_fibers``, and those where no line is identified in
-``error_fitting``.
+``error_fitting``. The ``processing.log`` may warn that some fibers have no
+solution in the first pass (17 in the cookbook data): the second pass starts
+from the coefficients of the other fibers, and usually solves them.
+
+The recipe measures other properties of the lines of the arc, which tell about
+the state of the instrument during the night:
+
+- the width of the lines, in ``fwhm_image.fits``, compared with a reference to
+  detect a defocus of the spectrograph (see :ref:`Line_Width`);
+- the shift of the broad lines, due to the asymmetry of the profile of the lines
+  (see :ref:`Broad_Lines`).
+
+They do not change the wavelength solution.
 
 .. image:: _static/image16.png
    :width: 5.91667in
@@ -1517,6 +1617,21 @@ that the pixels used in the ``normalize_region`` and the
 ``continuum_region`` requirements correspond to those of the x-axis
 of the ``reduced_rss.fits`` image.
 
+By default the twilight flat has a constant value per fiber. The light of the
+calibration lamps and the sky differ also in colour, fiber by fiber. With the
+parameter ``wavelength_degree`` above 0 (default ``0``), each fiber of the
+twilight flat is a polynomial of that degree in wavelength, which corrects this
+difference:
+
+.. code-block:: yaml
+
+   requirements:
+     wavelength_degree: 2
+
+Use it only with twilight images of the same night as the science images: with
+those of other nights, the colour correction does not improve the result. With
+this option, ``continuum_region`` is not used.
+
 |image11|
 
 **Figure 13:** Example of the master_twilightflat.fits file
@@ -1690,37 +1805,40 @@ then returned both in mm and arcsec. This information is saved in the
 .. code-block:: console
    :class: my-special-block no-copybutton
 
-   2026-11-25 17:01:07,198 - numina.user.baserun - INFO - running recipe
-   2026-11-25 17:01:07,198 - megaradrp.recipes.auxiliary.acquisitionlcb - INFO - starting AC LCB reduction
+   2026-12-24 20:18:14,277 - numina.user.baserun - INFO - running recipe
+   2026-12-24 20:18:14,278 - megaradrp.recipes.auxiliary.acquisitionlcb - INFO - starting AC LCB reduction
    ...
    ...
    ...
-   2026-11-25 17:01:33,293 - megaradrp.recipes.auxiliary.acquisitionlcb - INFO - end sky subtraction
-   2026-11-25 17:01:33,619 - megaradrp.recipes.auxiliary.acquisitionlcb - DEBUG - LCB configuration is b7dcd9d1-0b60-4b43-b26e-d2c9868d5e20
-   2026-11-25 17:01:33,850 - megaradrp.processing.centroid - DEBUG - LCB configuration is b7dcd9d1-0b60-4b43-b26e-d2c9868d5e20
-   2026-11-25 17:01:33,851 - megaradrp.processing.centroid - INFO - maximum flux in spaxel 311 -- unknown
-   2026-11-25 17:01:34,082 - megaradrp.processing.centroid - DEBUG - LCB configuration is b7dcd9d1-0b60-4b43-b26e-d2c9868d5e20
-   2026-11-25 17:01:34,083 - megaradrp.processing.centroid - DEBUG - adding 3 nrings
-   2026-11-25 17:01:34,083 - megaradrp.processing.centroid - DEBUG - adding 37 fibers
-   2026-11-25 17:01:34,083 - megaradrp.processing.centroid - INFO - Using 37 nearest fibers
-   2026-11-25 17:01:34,084 - megaradrp.processing.centroid - DEBUG - unit is arcsec
-   2026-11-25 17:01:34,084 - megaradrp.processing.centroid - INFO - For point [0.465000003576279, 0.0] arcsec
-   2026-11-25 17:01:34,084 - megaradrp.processing.centroid - INFO - For point [0.38366336928735895, 0.0] mm
-   2026-11-25 17:01:34,084 - megaradrp.processing.centroid - DEBUG - nearest fibers
-   2026-11-25 17:01:34,084 - megaradrp.processing.centroid - DEBUG - [311, 289, 333, 310, 313, 314, 308, 329, 293, 316, 307, 335, 312, 291, 331, 315, 309, 317, 305, 325, 297, 304, 319, 222, 400, 288, 334, 327, 295, 318, 306, 404, 218, 292, 330, 302, 320]
-   2026-11-25 17:01:34,084 - megaradrp.processing.centroid - INFO - centroid: [0.3644183391359853, 0.05357011931310853] arcsec
-   2026-11-25 17:01:34,084 - megaradrp.processing.centroid - INFO - centroid: [0.3006751973069186, 0.044199768410155556] mm
-   2026-11-25 17:01:34,084 - megaradrp.processing.centroid - INFO - 2nd order moments, x2=0.353805, y2=0.353930, xy=-0.005749 arcsec^2
-   2026-11-25 17:01:34,084 - megaradrp.processing.centroid - INFO - FWHM , x=1.400682, y=1.400931 arcsec
+   2026-12-24 20:18:35,292 - megaradrp.recipes.auxiliary.acquisitionlcb - INFO - end sky subtraction
+   2026-12-24 20:18:35,590 - megaradrp.recipes.auxiliary.acquisitionlcb - DEBUG - LCB configuration is b7dcd9d1-0b60-4b43-b26e-d2c9868d5e20
+   2026-12-24 20:18:35,799 - megaradrp.processing.centroid - DEBUG - LCB configuration is b7dcd9d1-0b60-4b43-b26e-d2c9868d5e20
+   2026-12-24 20:18:35,800 - megaradrp.processing.centroid - INFO - maximum flux in spaxel 311 -- unknown
+   2026-12-24 20:18:36,007 - megaradrp.processing.centroid - DEBUG - LCB configuration is b7dcd9d1-0b60-4b43-b26e-d2c9868d5e20
+   2026-12-24 20:18:36,008 - megaradrp.processing.centroid - DEBUG - adding 3 nrings
+   2026-12-24 20:18:36,008 - megaradrp.processing.centroid - DEBUG - adding 37 fibers
+   2026-12-24 20:18:36,008 - megaradrp.processing.centroid - INFO - Using 37 nearest fibers
+   2026-12-24 20:18:36,008 - megaradrp.processing.centroid - DEBUG - unit is arcsec
+   2026-12-24 20:18:36,008 - megaradrp.processing.centroid - INFO - For point [0.465000003576279, 0.0] arcsec
+   2026-12-24 20:18:36,008 - megaradrp.processing.centroid - INFO - For point [0.38366336928735895, 0.0] mm
+   2026-12-24 20:18:36,008 - megaradrp.processing.centroid - DEBUG - nearest fibers
+   2026-12-24 20:18:36,008 - megaradrp.processing.centroid - DEBUG - [311, 289, 333, 310, 313, 314, 308, 329, 293, 316, 307, 335, 312, 291, 331, 315, 309, 317, 305, 325, 297, 304, 319, 222, 400, 288, 334, 327, 295, 318, 306, 404, 218, 292, 330, 302, 320]
+   2026-12-24 20:18:36,009 - megaradrp.processing.centroid - INFO - centroid: [0.36519069842801893, 0.053257700954660266] arcsec
+   2026-12-24 20:18:36,009 - megaradrp.processing.centroid - INFO - centroid: [0.30131245744886054, 0.043941997487343454] mm
+   2026-12-24 20:18:36,009 - megaradrp.processing.centroid - INFO - 2nd order moments, x2=0.354203, y2=0.354616, xy=-0.005897 arcsec^2
+   2026-12-24 20:18:36,009 - megaradrp.processing.centroid - INFO - FWHM , x=1.401470, y=1.402287 arcsec
 
 
 In this example, the brightest spaxel is located at ``[0.38366336928735895,
 0.0] mm`` relative to the center of the field, which is, by definition
 located at ``[0.0, 0.0] mm``. The position of the centroid obtained from
-the 37 fibers around this spaxels is ``[0.3006751973069186,
-0.044199768410155556] mm``. **Note**: these numbers depend on whether you are
+the 37 fibers around this spaxels is ``[0.30131245744886054,
+0.043941997487343454] mm``. **Note**: these numbers depend on whether you are
 using the trace map ``master_traces.json`` or the model map
-``master_model.json`` (see section :ref:`Tracing_Fibers`).
+``master_model.json`` (see section :ref:`Tracing_Fibers`), and they change
+slightly between versions of the DRP. The ``position`` written in
+``7_StandardStar.yaml`` was measured with an earlier version, and it differs by
+less than 0.001 mm: the 37 fibers selected with both positions are the same.
 
 This centroid offset (in mm) is needed to recover all the flux from the
 standard star and to derive the instrument sensitivity curve for a particular

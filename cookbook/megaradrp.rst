@@ -18,8 +18,8 @@ extraction and absolute flux calibration whenever possible. The MEGARA
 DRP can be obtained through *github* at
 https://github.com/guaix-ucm/megaradrp. Line lists, the
 CCD Bad-Pixels Mask (BPM) and the extinction table are available in the
-dataset of calibrations of MEGARA, at https://zenodo.org/records/24321742
-(megaradrp-calibrations 2026.11.17, installed in the calibration tree with
+dataset of calibrations of MEGARA, at https://zenodo.org/records/25537753
+(megaradrp-calibrations 2026.12.22, installed in the calibration tree with
 ``megaradrp-inittree``).
 
 The MEGARA DRP has been designed to cope with all effects associated to
