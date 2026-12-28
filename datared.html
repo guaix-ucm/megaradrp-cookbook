@@ -59,6 +59,7 @@
 <li class="toctree-l2"><a class="reference internal" href="#running-a-recipe">Running a recipe</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#data-reduction-process">Data reduction process</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#bias-image">Bias image</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#gain">Gain</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#dark-image">Dark image</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#bad-pixels-mask">Bad-pixels Mask</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#slit-flat-correction">Slit Flat correction</a></li>
@@ -82,7 +83,7 @@
 <li class="toctree-l1"><a class="reference internal" href="crmasks.html">CR not removed by median stacking</a></li>
 <li class="toctree-l1"><a class="reference internal" href="megaratools.html">MEGARA Tools</a></li>
 <li class="toctree-l1"><a class="reference internal" href="issues.html">Known ISSUES</a></li>
-<li class="toctree-l1"><a class="reference internal" href="changes.html">Changes since MEGARA DRP 0.22</a></li>
+<li class="toctree-l1"><a class="reference internal" href="changes.html">Changes of the MEGARA DRP</a></li>
 <li class="toctree-l1"><a class="reference internal" href="acronyms.html">Acronyms</a></li>
 </ul>
 
@@ -253,8 +254,8 @@ through the introduction of a new script, <code class="docutils literal notransl
 <div class="my-special-block no-copybutton highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">────────────── Megara DRP - Calibration Data Tree Initialization ───────────────</span>
 <span class="go">Creating calibration data tree structure under base path: calibrations</span>
 <span class="go">Downloading calibration data from:</span>
-<span class="go">https://zenodo.org/records/24321742/files/guaix-ucm/megaradrp-calibrations-2026.</span>
-<span class="go">11.17.zip</span>
+<span class="go">https://zenodo.org/records/25537753/files/guaix-ucm/megaradrp-calibrations-2026.</span>
+<span class="go">12.22.zip</span>
 <span class="go">32 new files, 0 unchanged, 0 with other contents, in calibrations/MEGARA</span>
 <span class="go">Installed 32 files in calibrations/MEGARA</span>
 <span class="go">Creating new configuration file:</span>
@@ -287,7 +288,7 @@ records the calibration tree and the dataset of calibrations installed in it
 </pre></div>
 </div>
 <p>The execution of <code class="docutils literal notranslate"><span class="pre">megaradrp-inittree</span></code> automatically downloads the dataset
-of calibrations distributed with the DRP, stored at <a class="reference external" href="https://zenodo.org/records/24321742" rel="noreferrer" target="_blank">Zenodo</a> (megaradrp-calibrations 2026.11.17).
+of calibrations distributed with the DRP, stored at <a class="reference external" href="https://zenodo.org/records/25537753" rel="noreferrer" target="_blank">Zenodo</a> (megaradrp-calibrations 2026.12.22).
 These files are installed directly under <code class="docutils literal notranslate"><span class="pre">calibrations/MEGARA</span></code>:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">LinesCatalog</span></code>: the catalogues of the lines of the arc lamps, one per VPH
@@ -306,6 +307,13 @@ the user, for the two different epochs of the instrument:</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">ca3558e3-e50d-4bbc-86bd-da50a0998a48</span></code>: for images obtained before February 2026</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">9f3fecbf-376c-47ae-a188-313b7d829104</span></code>: for images obtained after February 2026</p></li>
 </ul>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>If you already have a calibration tree with a previous dataset, install the
+new one in a new directory, with <code class="docutils literal notranslate"><span class="pre">megaradrp-inittree</span> <span class="pre">--base-path</span></code>:
+otherwise the files of the previous dataset would remain in the tree.
+<code class="docutils literal notranslate"><span class="pre">numina</span> <span class="pre">run</span></code> warns if the dataset installed is not the current one.</p>
+</div>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
 <p>Since this cookbook uses data obtained before February 2026, the subdirectory
@@ -557,12 +565,20 @@ integration time. We note the user that in the case of the MEGARA CCD (a
 using two diagonally-opposed amplifiers (to speed up the reading process
 while minimizing electronic cross-talk), the bias is slightly different
 in the upper and bottom halves of the image. Note that the Readout Noise
-(RoN) should be around 2 e<sup>–</sup> in all cases.</p>
+(RoN) should be around 3 e<sup>–</sup> in all cases.</p>
 <p>This recipe processes a set of bias images obtained in Bias Image
-instrument mode. Images are corrected from overscan and trimmed to the
-physical size of the detector. Then, they are corrected from Bad-pixels
-Mask, if the BPM is available and finally, images are stacked using the
-median.</p>
+instrument mode. The zero level of each row is subtracted, and the images are
+trimmed to the physical size of the detector. Then, they are corrected from
+Bad-pixels Mask, if the BPM is available and finally, images are stacked using
+the median.</p>
+<p>The zero level of a row is the mean of 30 columns of its prescan, the pixels
+read before those of the image, smoothed along 101 rows. Up to the version 0.30
+of the MEGARA DRP it was measured in the overscan, read after the image, which
+in bright images keeps some charge of the row. The two methods differ by 0.7-0.8
+ADU, so <strong>a master bias must be made with the same method as the images that it
+corrects</strong>. The recipes warn if the master bias was made with version 0.30 or
+earlier: make it again. The method is in the keyword <code class="docutils literal notranslate"><span class="pre">OVSCMETH</span></code> of the
+images.</p>
 <p>The content of the file <code class="docutils literal notranslate"><span class="pre">0_Bias.yaml</span></code> for the M15 data is the following:</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0_Bias</span>
 <span class="linenos"> 2</span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">MegaraBiasImage</span>
@@ -613,9 +629,9 @@ original files (stored under the <code class="docutils literal notranslate"><spa
 </a>
 <p><strong>Figure 4:</strong> Example of a MEGARA master bias as created by the
 <strong>MegaraBiasImage</strong> recipe. Note that this image was obtained with the
-MEGARA DRP ver. 0.9. Later versions fit a spline to the overscan regions of
-both amplifiers (instead of adopting a constant value) so the resulting image
-is typically flatter than the example shown here.</p>
+MEGARA DRP ver. 0.9, which subtracted a constant value from the image of each
+amplifier. The present version subtracts the zero level of each row, so the
+resulting image is typically flatter than the example shown here.</p>
 <p>The user needs to copy the file <code class="docutils literal notranslate"><span class="pre">master_bias.fits</span></code> to the calibration tree at
 <code class="docutils literal notranslate"><span class="pre">calibrations/MEGARA/ca3558e3-e50d-4bbc-86bd-da50a0998a48/MasterBias/</span></code>:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp gp-VirtualEnv">(megara)</span> <span class="gp">$ </span>cp<span class="w"> </span>obsid0_Bias_results/master_bias.fits<span class="w"> </span><span class="se">\</span>
@@ -629,6 +645,42 @@ is typically flatter than the example shown here.</p>
 <span class="w">   </span>calibrations/MEGARA/9f3fecbf-376c-47ae-a188-313b7d829104/MasterBias/
 </pre></div>
 </div>
+</div>
+</section>
+<section id="gain">
+<span id="id3"></span><h3>Gain<a class="headerlink" href="#gain" title="Link to this heading"></a></h3>
+<p>After the subtraction of the bias, all the recipes convert the images from ADU
+to electrons (<code class="docutils literal notranslate"><span class="pre">BUNIT</span> <span class="pre">=</span> <span class="pre">'ELECTRON'</span></code>). The gain depends on the amplifier, and on
+the readout mode of the image, given by the keyword <code class="docutils literal notranslate"><span class="pre">RSPEED</span></code>:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>RSPEED</p></th>
+<th class="head"><p>Amplifier 1 (lower half)</p></th>
+<th class="head"><p>Amplifier 2 (upper half)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SLOW</span></code></p></td>
+<td><p>1.76 e<sup>-</sup>/ADU</p></td>
+<td><p>1.63 e<sup>-</sup>/ADU</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FAST</span></code></p></td>
+<td><p>3.70 e<sup>-</sup>/ADU</p></td>
+<td><p>3.43 e<sup>-</sup>/ADU</p></td>
+</tr>
+</tbody>
+</table>
+<p>The images of the cookbook were read in <code class="docutils literal notranslate"><span class="pre">SLOW</span></code> mode. The gains applied are
+written in the <code class="docutils literal notranslate"><span class="pre">HISTORY</span></code> of the images. The bias images and the images that
+they correct should be read in the same mode; the recipes warn if they are not.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>The versions of the MEGARA DRP before 0.31 used 1.73 and 1.60
+e<sup>-</sup>/ADU for all the images. A <code class="docutils literal notranslate"><span class="pre">master_sensitivity.fits</span></code> made with
+them must not be used with images reduced with the version 0.31 or later, nor
+the other way round: the flux would be wrong by 2 % in <code class="docutils literal notranslate"><span class="pre">SLOW</span></code> images, and
+by a factor of 2.1 in <code class="docutils literal notranslate"><span class="pre">FAST</span></code> images. Reduce the standard star again with the
+version used for the science images.</p>
 </div>
 </section>
 <section id="dark-image">
@@ -649,12 +701,27 @@ CCD) whose response could not be corrected by means of using calibration images
 such as dark frames or flat-field images. These pixels, commonly called either
 dead or hot pixels, should be identified and masked so their expected signal
 could be derived using dithered images or, alternatively, locally interpolated.
-The user is provided with a Bad-Pixels Mask (BPM) named <code class="docutils literal notranslate"><span class="pre">master_bpm.fits.gz</span></code>
-and located at
-<code class="docutils literal notranslate"><span class="pre">calibrations/MEGARA/ca3558e3-e50d-4bbc-86bd-da50a0998a48/MasterBPM/</span></code> that
-was generated as part of the AIV activities by processing a set of defocused
-continuum flat images.  Currently, MEGARA presents only one (partial) bad
-column of 120 pixels in length.</p>
+The user is provided with a Bad-Pixels Mask (BPM) for each epoch of the
+instrument, in <code class="docutils literal notranslate"><span class="pre">calibrations/MEGARA/MasterBPM/</span></code>, installed by
+<code class="docutils literal notranslate"><span class="pre">megaradrp-inittree</span></code> with the rest of the dataset of calibrations. The mask was
+generated as part of the AIV activities by processing a set of defocused
+continuum flat images. It has only one (partial) bad column, of 121 pixels in
+length. In the datasets previous to 2026.12.22 the masks were displaced by one
+row.</p>
+<p>The value of each pixel of the mask is a sum of flags: 1 (dead), 2 (low
+response), 4 (hot), 8 (reduced response) and 16 (warm), and 0 in the good pixels.
+The recipes interpolate along the row the pixels that are dead, hot or have low
+response. The others are only counted in the <code class="docutils literal notranslate"><span class="pre">HISTORY</span></code> of the images.</p>
+<p>A mask can also be a table of defects, a text file in ECSV format with the
+region of the detector, the flags and the dates of each defect, so that each
+image is corrected only from the defects present on its date. The <a class="reference external" href="https://megaradrp.readthedocs.io/en/stable/" rel="noreferrer" target="_blank">documentation
+of the MEGARA DRP</a> describes the
+format. To use another mask, a table or a FITS image, place it in the <code class="docutils literal notranslate"><span class="pre">data</span></code>
+subdirectory and add it to the requirements of the observation-result file:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">requirements</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">master_bpm</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">my_defects.ecsv</span>
+</pre></div>
+</div>
 </section>
 <section id="slit-flat-correction">
 <h3>Slit Flat correction<a class="headerlink" href="#slit-flat-correction" title="Link to this heading"></a></h3>
@@ -677,7 +744,7 @@ actually not needed although this recipe is implemented in the MEGARA
 DRP.</p>
 </section>
 <section id="tracing-fibers">
-<span id="id3"></span><h3>Tracing fibers<a class="headerlink" href="#tracing-fibers" title="Link to this heading"></a></h3>
+<span id="id4"></span><h3>Tracing fibers<a class="headerlink" href="#tracing-fibers" title="Link to this heading"></a></h3>
 <section id="trace-map">
 <h4>Trace map<a class="headerlink" href="#trace-map" title="Link to this heading"></a></h4>
 <p>The next processing step combine a series of fiber-flats to generate a
@@ -856,9 +923,8 @@ is the same one used for the Trace Map.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp gp-VirtualEnv">(megara)</span> <span class="gp">$ </span>numina<span class="w"> </span>run<span class="w"> </span>2_ModelMap.yaml
 </pre></div>
 </div>
-<p>This processing step might take several minutes (from 10-40 min.)
-depending on the hardware used. When a model map is used the running
-times of the subsequent processing steps also increase by 2-5 minutes.</p>
+<p>This processing step takes a few minutes, depending on the hardware used.
+When a model map is used, the subsequent processing steps are also slower.</p>
 <p>The images are processed as in the Trace Map recipe. In this case, the
 approximate central position of the fibers is obtained from the
 previously computed <code class="docutils literal notranslate"><span class="pre">master_traces.json</span></code>. Then, for every 100 columns of
@@ -880,6 +946,26 @@ width is bounded around its current value.</p>
 the fibers, with this half size (in fibers). <code class="docutils literal notranslate"><span class="pre">0</span></code> does not smooth them.</p>
 </dd>
 </dl>
+<p>The profile of the fibers is chosen with the parameter <code class="docutils literal notranslate"><span class="pre">model</span></code> (default
+<code class="docutils literal notranslate"><span class="pre">gaussbox</span></code>, the gaussian convolved with a square), and its arguments are
+given in <code class="docutils literal notranslate"><span class="pre">model_kwargs</span></code>. Towards the ends of the pseudo-slit, the fibers have
+a tail on the side of the centre of the slit, that reaches the next fiber with
+up to a few per cent of the peak. In the flats, with light in all the fibers, the
+fit takes this tail as light of the next fiber, and later a part of the flux
+of a bright fiber is extracted in its neighbour. The profile <code class="docutils literal notranslate"><span class="pre">gaussboxtail</span></code>
+includes the tail, which with <code class="docutils literal notranslate"><span class="pre">tail:</span> <span class="pre">auto</span></code> is measured in the flat itself, at
+the gaps between the pseudo-slit boxes:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">requirements</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">model</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gaussboxtail</span>
+<span class="w">  </span><span class="nt">model_kwargs</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">tail</span><span class="p">:</span><span class="w"> </span><span class="nv">auto</span><span class="p p-Indicator">}</span>
+</pre></div>
+</div>
+<p>It is useful when a faint fiber is next to a bright one, near the ends of the
+pseudo-slit. The tail changes with the temperature and with the focus of the
+spectrograph, so the flats must be of the same night as the images to extract.
+The recipes warn if they are not, or if the temperatures differ by more than 3 K
+or the focus by more than 150 units. In the cookbook, the default profile is
+used.</p>
 <p>The recipe then checks the geometry of the model map: the centres of the
 profiles must not cross, they must be parallel to those of the neighbouring
 fibers, and the widths and the amplitude of each fiber must vary smoothly
@@ -938,7 +1024,7 @@ place at the calibration tree.</p>
 </section>
 </section>
 <section id="wavelength-calibration">
-<span id="id4"></span><h3>Wavelength Calibration<a class="headerlink" href="#wavelength-calibration" title="Link to this heading"></a></h3>
+<span id="id5"></span><h3>Wavelength Calibration<a class="headerlink" href="#wavelength-calibration" title="Link to this heading"></a></h3>
 <p>In this processing step the wavelength solution for each fiber is
 created using recipe <strong>MegaraArcCalibration</strong>. To create the dispersion
 solution the recipe needs raw arc-lamp frames as input (see <strong>Figure 7</strong>). Note
@@ -973,13 +1059,13 @@ trace map or a model map:</p>
 <span class="w">           </span>obsid1_TraceMap_HR-R_results/master_traces.json
 </pre></div>
 </div>
-<div class="my-special-block no-copybutton highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">extraction_offset: [2.5340, 0.000130587]</span>
-<span class="go">uncertainty: [0.0008, 8.26e-07]</span>
+<div class="my-special-block no-copybutton highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">extraction_offset: [2.5340, 0.0001306]</span>
+<span class="go">uncertainty: [0.0008, 8.28e-07]</span>
 <span class="go">reliable: True</span>
-<span class="go">alias contrast: 99766.2, bootstrap: 100.0%</span>
-<span class="go">fibers with signal: 622, width scale: 1.20</span>
+<span class="go">alias contrast: 100412.1, bootstrap: 100.0%</span>
+<span class="go">fibers with signal: 622, effective illuminated fibers: 610.7, width scale: 1.20</span>
 <span class="go">offset of each band (columns: c0 +- error):</span>
-<span class="go">    38- 102: +2.732 +- 0.007</span>
+<span class="go">    38- 102: +2.732 +- 0.006</span>
 <span class="go">   302- 366: +2.703 +- 0.004</span>
 <span class="go">   ...</span>
 <span class="go">  3730-3794: +2.393 +- 0.003</span>
@@ -1003,13 +1089,16 @@ fits best is searched. The result is the offset (<code class="docutils literal n
 along the slit (<code class="docutils literal notranslate"><span class="pre">c1</span></code>), the coefficients of a polynomial in the position
 of the traces in the reference column, the same format as
 <code class="docutils literal notranslate"><span class="pre">extraction_offset</span></code>. The tool also says whether the measurement is
-reliable: it may not be in images with little light in the fibers, or
-where the light of the fibers is not smooth along the slit.</p>
-<p>In the twilight flat, acquisition, standard star and science recipes
-(<strong>MegaraTwilightFlatImage</strong>, <strong>MegaraLcbAcquisition</strong>,
-<strong>MegaraLcbStdStar</strong>, <strong>MegaraMosStdStar</strong>, <strong>MegaraLcbImage</strong> and
-<strong>MegaraMosImage</strong>), the offset can be measured automatically in each
-input image with:</p>
+reliable: it may not be in images with little light in the fibers, with
+light in fewer than 20 fibers (a point source without sky, for example), or
+where the light of the fibers is not smooth along the slit. The offset is
+searched between -8 and +8 pixels, and the range is extended up to -24 and +24
+pixels if the best value is near its limits.</p>
+<p>In the arc, twilight flat, acquisition, standard star and science recipes
+(<strong>MegaraArcCalibration</strong>, <strong>MegaraTwilightFlatImage</strong>,
+<strong>MegaraLcbAcquisition</strong>, <strong>MegaraLcbStdStar</strong>, <strong>MegaraMosStdStar</strong>,
+<strong>MegaraLcbImage</strong> and <strong>MegaraMosImage</strong>), the offset can be measured
+automatically in each input image with:</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">requirements</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">extraction_offset</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">auto</span>
 </pre></div>
@@ -1019,9 +1108,9 @@ image the mean of the reliable measurements. It warns if the offsets of the
 images differ by more than 0.3 pixels (the images should then be reduced
 separately), and uses an offset of 0 if no measurement is reliable. The
 offset applied is written in the <code class="docutils literal notranslate"><span class="pre">HISTORY</span></code> of the products and in the
-<code class="docutils literal notranslate"><span class="pre">processing.log</span></code>. The arc and fiber flat recipes do not accept <code class="docutils literal notranslate"><span class="pre">auto</span></code>:
-the arc lines are not a smooth spectrum, and the flats are usually the
-images used to compute the traces.</p>
+<code class="docutils literal notranslate"><span class="pre">processing.log</span></code>. In the arc recipe, <code class="docutils literal notranslate"><span class="pre">auto</span></code> allows using the traces of
+another night. The fiber flat recipe does not accept <code class="docutils literal notranslate"><span class="pre">auto</span></code>: the flats are
+usually the images used to compute the traces.</p>
 <p>In this case, the observation-result file is called <code class="docutils literal notranslate"><span class="pre">3_WaveCalib.yaml</span></code>.
 In the example below, three frames for arc lamp exposures are included
 and the offset for the extraction is set to 0 pixels:</p>
@@ -1082,7 +1171,18 @@ quality of the wavelength calibration, <code class="docutils literal notranslate
 resampled in wavelength by the later recipes. The fibers without a trace
 (for example, those that a model map does not fit) are listed in
 <code class="docutils literal notranslate"><span class="pre">missing_fibers</span></code>, and those where no line is identified in
-<code class="docutils literal notranslate"><span class="pre">error_fitting</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">error_fitting</span></code>. The <code class="docutils literal notranslate"><span class="pre">processing.log</span></code> may warn that some fibers have no
+solution in the first pass (17 in the cookbook data): the second pass starts
+from the coefficients of the other fibers, and usually solves them.</p>
+<p>The recipe measures other properties of the lines of the arc, which tell about
+the state of the instrument during the night:</p>
+<ul class="simple">
+<li><p>the width of the lines, in <code class="docutils literal notranslate"><span class="pre">fwhm_image.fits</span></code>, compared with a reference to
+detect a defocus of the spectrograph (see <a class="reference internal" href="quality.html#line-width"><span class="std std-ref">Width of the arc lines</span></a>);</p></li>
+<li><p>the shift of the broad lines, due to the asymmetry of the profile of the lines
+(see <a class="reference internal" href="quality.html#broad-lines"><span class="std std-ref">Shift of the broad lines</span></a>).</p></li>
+</ul>
+<p>They do not change the wavelength solution.</p>
 <a class="reference internal image-reference" href="_images/image16.png"><img alt="_images/image16.png" src="_images/image16.png" style="width: 5.91667in; height: 4.45468in;" />
 </a>
 <p><strong>Figure 8:</strong> Some of the plots included in the <code class="docutils literal notranslate"><span class="pre">wavecal_iter2.pdf</span></code> file
@@ -1419,6 +1519,18 @@ subtract the sky continuum under the bright sky line of interest. Note
 that the pixels used in the <code class="docutils literal notranslate"><span class="pre">normalize_region</span></code> and the
 <code class="docutils literal notranslate"><span class="pre">continuum_region</span></code> requirements correspond to those of the x-axis
 of the <code class="docutils literal notranslate"><span class="pre">reduced_rss.fits</span></code> image.</p>
+<p>By default the twilight flat has a constant value per fiber. The light of the
+calibration lamps and the sky differ also in colour, fiber by fiber. With the
+parameter <code class="docutils literal notranslate"><span class="pre">wavelength_degree</span></code> above 0 (default <code class="docutils literal notranslate"><span class="pre">0</span></code>), each fiber of the
+twilight flat is a polynomial of that degree in wavelength, which corrects this
+difference:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">requirements</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">wavelength_degree</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
+</pre></div>
+</div>
+<p>Use it only with twilight images of the same night as the science images: with
+those of other nights, the colour correction does not improve the result. With
+this option, <code class="docutils literal notranslate"><span class="pre">continuum_region</span></code> is not used.</p>
 <p><a class="reference internal" href="_images/image21.png"><img alt="image11" src="_images/image21.png" style="width: 6.69306in; height: 1.3358in;" /></a></p>
 <p><strong>Figure 13:</strong> Example of the master_twilightflat.fits file
 generated for MEGARA LCB HR-R mode.</p>
@@ -1567,37 +1679,40 @@ then returned both in mm and arcsec. This information is saved in the
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp gp-VirtualEnv">(megara)</span> <span class="gp">$ </span>more<span class="w"> </span>obsid6_LcbImage_HR-R_results/processing.log
 </pre></div>
 </div>
-<div class="my-special-block no-copybutton highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">2026-11-25 17:01:07,198 - numina.user.baserun - INFO - running recipe</span>
-<span class="go">2026-11-25 17:01:07,198 - megaradrp.recipes.auxiliary.acquisitionlcb - INFO - starting AC LCB reduction</span>
+<div class="my-special-block no-copybutton highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">2026-12-24 20:18:14,277 - numina.user.baserun - INFO - running recipe</span>
+<span class="go">2026-12-24 20:18:14,278 - megaradrp.recipes.auxiliary.acquisitionlcb - INFO - starting AC LCB reduction</span>
 <span class="go">...</span>
 <span class="go">...</span>
 <span class="go">...</span>
-<span class="go">2026-11-25 17:01:33,293 - megaradrp.recipes.auxiliary.acquisitionlcb - INFO - end sky subtraction</span>
-<span class="go">2026-11-25 17:01:33,619 - megaradrp.recipes.auxiliary.acquisitionlcb - DEBUG - LCB configuration is b7dcd9d1-0b60-4b43-b26e-d2c9868d5e20</span>
-<span class="go">2026-11-25 17:01:33,850 - megaradrp.processing.centroid - DEBUG - LCB configuration is b7dcd9d1-0b60-4b43-b26e-d2c9868d5e20</span>
-<span class="go">2026-11-25 17:01:33,851 - megaradrp.processing.centroid - INFO - maximum flux in spaxel 311 -- unknown</span>
-<span class="go">2026-11-25 17:01:34,082 - megaradrp.processing.centroid - DEBUG - LCB configuration is b7dcd9d1-0b60-4b43-b26e-d2c9868d5e20</span>
-<span class="go">2026-11-25 17:01:34,083 - megaradrp.processing.centroid - DEBUG - adding 3 nrings</span>
-<span class="go">2026-11-25 17:01:34,083 - megaradrp.processing.centroid - DEBUG - adding 37 fibers</span>
-<span class="go">2026-11-25 17:01:34,083 - megaradrp.processing.centroid - INFO - Using 37 nearest fibers</span>
-<span class="go">2026-11-25 17:01:34,084 - megaradrp.processing.centroid - DEBUG - unit is arcsec</span>
-<span class="go">2026-11-25 17:01:34,084 - megaradrp.processing.centroid - INFO - For point [0.465000003576279, 0.0] arcsec</span>
-<span class="go">2026-11-25 17:01:34,084 - megaradrp.processing.centroid - INFO - For point [0.38366336928735895, 0.0] mm</span>
-<span class="go">2026-11-25 17:01:34,084 - megaradrp.processing.centroid - DEBUG - nearest fibers</span>
-<span class="go">2026-11-25 17:01:34,084 - megaradrp.processing.centroid - DEBUG - [311, 289, 333, 310, 313, 314, 308, 329, 293, 316, 307, 335, 312, 291, 331, 315, 309, 317, 305, 325, 297, 304, 319, 222, 400, 288, 334, 327, 295, 318, 306, 404, 218, 292, 330, 302, 320]</span>
-<span class="go">2026-11-25 17:01:34,084 - megaradrp.processing.centroid - INFO - centroid: [0.3644183391359853, 0.05357011931310853] arcsec</span>
-<span class="go">2026-11-25 17:01:34,084 - megaradrp.processing.centroid - INFO - centroid: [0.3006751973069186, 0.044199768410155556] mm</span>
-<span class="go">2026-11-25 17:01:34,084 - megaradrp.processing.centroid - INFO - 2nd order moments, x2=0.353805, y2=0.353930, xy=-0.005749 arcsec^2</span>
-<span class="go">2026-11-25 17:01:34,084 - megaradrp.processing.centroid - INFO - FWHM , x=1.400682, y=1.400931 arcsec</span>
+<span class="go">2026-12-24 20:18:35,292 - megaradrp.recipes.auxiliary.acquisitionlcb - INFO - end sky subtraction</span>
+<span class="go">2026-12-24 20:18:35,590 - megaradrp.recipes.auxiliary.acquisitionlcb - DEBUG - LCB configuration is b7dcd9d1-0b60-4b43-b26e-d2c9868d5e20</span>
+<span class="go">2026-12-24 20:18:35,799 - megaradrp.processing.centroid - DEBUG - LCB configuration is b7dcd9d1-0b60-4b43-b26e-d2c9868d5e20</span>
+<span class="go">2026-12-24 20:18:35,800 - megaradrp.processing.centroid - INFO - maximum flux in spaxel 311 -- unknown</span>
+<span class="go">2026-12-24 20:18:36,007 - megaradrp.processing.centroid - DEBUG - LCB configuration is b7dcd9d1-0b60-4b43-b26e-d2c9868d5e20</span>
+<span class="go">2026-12-24 20:18:36,008 - megaradrp.processing.centroid - DEBUG - adding 3 nrings</span>
+<span class="go">2026-12-24 20:18:36,008 - megaradrp.processing.centroid - DEBUG - adding 37 fibers</span>
+<span class="go">2026-12-24 20:18:36,008 - megaradrp.processing.centroid - INFO - Using 37 nearest fibers</span>
+<span class="go">2026-12-24 20:18:36,008 - megaradrp.processing.centroid - DEBUG - unit is arcsec</span>
+<span class="go">2026-12-24 20:18:36,008 - megaradrp.processing.centroid - INFO - For point [0.465000003576279, 0.0] arcsec</span>
+<span class="go">2026-12-24 20:18:36,008 - megaradrp.processing.centroid - INFO - For point [0.38366336928735895, 0.0] mm</span>
+<span class="go">2026-12-24 20:18:36,008 - megaradrp.processing.centroid - DEBUG - nearest fibers</span>
+<span class="go">2026-12-24 20:18:36,008 - megaradrp.processing.centroid - DEBUG - [311, 289, 333, 310, 313, 314, 308, 329, 293, 316, 307, 335, 312, 291, 331, 315, 309, 317, 305, 325, 297, 304, 319, 222, 400, 288, 334, 327, 295, 318, 306, 404, 218, 292, 330, 302, 320]</span>
+<span class="go">2026-12-24 20:18:36,009 - megaradrp.processing.centroid - INFO - centroid: [0.36519069842801893, 0.053257700954660266] arcsec</span>
+<span class="go">2026-12-24 20:18:36,009 - megaradrp.processing.centroid - INFO - centroid: [0.30131245744886054, 0.043941997487343454] mm</span>
+<span class="go">2026-12-24 20:18:36,009 - megaradrp.processing.centroid - INFO - 2nd order moments, x2=0.354203, y2=0.354616, xy=-0.005897 arcsec^2</span>
+<span class="go">2026-12-24 20:18:36,009 - megaradrp.processing.centroid - INFO - FWHM , x=1.401470, y=1.402287 arcsec</span>
 </pre></div>
 </div>
 <p>In this example, the brightest spaxel is located at <code class="docutils literal notranslate"><span class="pre">[0.38366336928735895,</span>
 <span class="pre">0.0]</span> <span class="pre">mm</span></code> relative to the center of the field, which is, by definition
 located at <code class="docutils literal notranslate"><span class="pre">[0.0,</span> <span class="pre">0.0]</span> <span class="pre">mm</span></code>. The position of the centroid obtained from
-the 37 fibers around this spaxels is <code class="docutils literal notranslate"><span class="pre">[0.3006751973069186,</span>
-<span class="pre">0.044199768410155556]</span> <span class="pre">mm</span></code>. <strong>Note</strong>: these numbers depend on whether you are
+the 37 fibers around this spaxels is <code class="docutils literal notranslate"><span class="pre">[0.30131245744886054,</span>
+<span class="pre">0.043941997487343454]</span> <span class="pre">mm</span></code>. <strong>Note</strong>: these numbers depend on whether you are
 using the trace map <code class="docutils literal notranslate"><span class="pre">master_traces.json</span></code> or the model map
-<code class="docutils literal notranslate"><span class="pre">master_model.json</span></code> (see section <a class="reference internal" href="#tracing-fibers"><span class="std std-ref">Tracing fibers</span></a>).</p>
+<code class="docutils literal notranslate"><span class="pre">master_model.json</span></code> (see section <a class="reference internal" href="#tracing-fibers"><span class="std std-ref">Tracing fibers</span></a>), and they change
+slightly between versions of the DRP. The <code class="docutils literal notranslate"><span class="pre">position</span></code> written in
+<code class="docutils literal notranslate"><span class="pre">7_StandardStar.yaml</span></code> was measured with an earlier version, and it differs by
+less than 0.001 mm: the 37 fibers selected with both positions are the same.</p>
 <p>This centroid offset (in mm) is needed to recover all the flux from the
 standard star and to derive the instrument sensitivity curve for a particular
 setup using the <strong>MegaraLcbStdStar</strong> recipe.</p>

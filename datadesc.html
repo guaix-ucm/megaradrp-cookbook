@@ -69,7 +69,7 @@
 <li class="toctree-l1"><a class="reference internal" href="crmasks.html">CR not removed by median stacking</a></li>
 <li class="toctree-l1"><a class="reference internal" href="megaratools.html">MEGARA Tools</a></li>
 <li class="toctree-l1"><a class="reference internal" href="issues.html">Known ISSUES</a></li>
-<li class="toctree-l1"><a class="reference internal" href="changes.html">Changes since MEGARA DRP 0.22</a></li>
+<li class="toctree-l1"><a class="reference internal" href="changes.html">Changes of the MEGARA DRP</a></li>
 <li class="toctree-l1"><a class="reference internal" href="acronyms.html">Acronyms</a></li>
 </ul>
 
@@ -145,9 +145,11 @@ optimal focus. The level of de-focusing should be enough to ensure a
 uniform illumination through the entire CCD but keeping the
 wavelength of the light approximately the same at each given pixel
 that when the instrument is well focused.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">fwhm_image.fits</span></code> (<strong>MegaraArcCalibration</strong>): Voronoi map of the FWHM
-derived from the fits to the Gaussian profiles of all spectral lines
-identified in the arc-lamp image.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">fwhm_image.fits</span></code> (<strong>MegaraArcCalibration</strong>): FWHM of the lines of the
+arc lamp along the spectral direction, in pixels, in each pixel of the
+detector. It is a smooth model fitted to the Gaussian FWHM of the bright,
+isolated and not saturated lines, which are listed in its extension
+<code class="docutils literal notranslate"><span class="pre">LINES</span></code> (see <a class="reference internal" href="quality.html#line-width"><span class="std std-ref">Width of the arc lines</span></a>).</p></li>
 </ul>
 </section>
 <section id="rss-fits-image-products">

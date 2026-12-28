@@ -94,7 +94,7 @@ or source distribution, you can use:
    :class: my-special-block no-copybutton
 
    Collecting megaradrp
-     Downloading megaradrp-0.30-py3-none-any.whl.metadata (3.2 kB)
+     Downloading megaradrp-0.31-py3-none-any.whl.metadata (3.2 kB)
    Collecting astropy>=7.0 (from megaradrp)
      Downloading astropy-8.0.3-cp311-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (11 kB)
    Collecting attrs (from megaradrp)
@@ -103,12 +103,12 @@ or source distribution, you can use:
      Downloading jsonschema-4.26.0-py3-none-any.whl.metadata (7.6 kB)
    Collecting matplotlib (from megaradrp)
      Downloading matplotlib-3.11.2-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (80 kB)
-   Collecting numina>=0.42.0 (from megaradrp)
-     Downloading numina-0.42.0-cp314-cp314-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (3.6 kB)
+   Collecting numina>=0.43.0 (from megaradrp)
+     Downloading numina-0.43.0-cp314-cp314-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (3.6 kB)
    ...
    ...
    Installing collected packages: slicerator, urllib3, uncertainties, tzdata, typing-extensions, tqdm, toolz, rpds-py, PyYAML, pyparsing, pygments, pyavm, pillow, packaging, numpy, networkx, msgspec, mdurl, locket, kiwisolver, idna, google-crc32c, fsspec, fonttools, dill, cycler, cloudpickle, click, charset_normalizer, certifi, attrs, astropy-iers-data, asteval, tifffile, spherical-geometry, scipy, requests, referencing, python-dateutil, pyerfa, partd, numcodecs, markdown-it-py, lazy-loader, imageio, donfig, contourpy, zarr, scikit-image, rich, pims, matplotlib, lmfit, jsonschema-specifications, dask, astropy, rich-argparse, jsonschema, astroscrappy, astropy-healpix, teareduce, dask-image, reproject, ccdproc, numina, megaradrp
-   Successfully installed PyYAML-6.0.4 asteval-1.0.10 astropy-8.0.3 astropy-healpix-2.0.1 astropy-iers-data-0.2026.11.23.0.35.53 astroscrappy-1.3.0 attrs-26.1.0 ccdproc-2.5.1 certifi-2026.11.20 charset_normalizer-3.5.3 click-8.5.1 cloudpickle-3.1.3 contourpy-1.4.0 cycler-0.12.1 dask-2026.11.0 dask-image-2026.5.0 dill-0.4.1 donfig-0.8.1.post1 fonttools-4.69.1 fsspec-2026.9.0 google-crc32c-1.9.0 idna-3.20 imageio-2.38.2 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 kiwisolver-1.5.1 lazy-loader-0.6 lmfit-1.3.4 locket-1.0.0 markdown-it-py-4.3.0 matplotlib-3.11.2 mdurl-0.1.2 megaradrp-0.30 msgspec-0.22.0 networkx-3.7 numcodecs-0.17.1 numina-0.42.0 numpy-2.5.5 packaging-26.4 partd-1.4.2 pillow-13.0.0 pims-0.7 pyavm-0.9.10 pyerfa-2.0.1.5 pygments-2.21.0 pyparsing-3.3.3 python-dateutil-4.0.0 referencing-0.37.0 reproject-0.21.0 requests-2.34.2 rich-15.0.0 rich-argparse-1.8.0 rpds-py-2026.9.1 scikit-image-0.26.0 scipy-1.18.1 slicerator-1.1.0 spherical-geometry-1.4.0 teareduce-0.7.9 tifffile-2026.11.16 toolz-1.2.0 tqdm-4.70.1 typing-extensions-4.16.0 tzdata-2026.6 uncertainties-3.2.3 urllib3-2.8.0 zarr-3.4.2
+   Successfully installed PyYAML-6.0.5 asteval-1.0.10 astropy-8.0.3 astropy-healpix-2.0.1 astropy-iers-data-0.2026.12.21.0.35.56 astroscrappy-1.3.0 attrs-26.1.0 ccdproc-2.5.1 certifi-2026.11.20 charset_normalizer-3.5.3 click-8.5.1 cloudpickle-3.1.3 contourpy-1.4.0 cycler-0.12.1 dask-2026.11.0 dask-image-2026.5.0 dill-0.4.1 donfig-0.8.1.post1 fonttools-4.69.1 fsspec-2026.9.0 google-crc32c-1.9.1 idna-3.22 imageio-2.39.0 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 kiwisolver-1.5.1 lazy-loader-0.6 lmfit-1.3.4 locket-1.0.0 markdown-it-py-4.4.0 matplotlib-3.11.2 mdurl-0.1.2 megaradrp-0.31 msgspec-0.23.0 networkx-3.7 numcodecs-0.18.0 numina-0.43.0 numpy-2.5.5 packaging-26.4 partd-1.4.2 pillow-13.0.0 pims-0.7 pyavm-0.9.10 pyerfa-2.0.1.5 pygments-2.21.1 pyparsing-3.3.4 python-dateutil-4.0.0 referencing-0.37.0 reproject-0.21.0 requests-2.34.2 rich-15.0.0 rich-argparse-1.8.0 rpds-py-2026.9.1 scikit-image-0.26.0 scipy-1.18.1 slicerator-1.1.0 spherical-geometry-1.4.0 teareduce-0.7.9 tifffile-2026.12.12 toolz-1.2.0 tqdm-4.70.2 typing-extensions-4.16.0 tzdata-2026.6 uncertainties-3.2.3 urllib3-2.8.1 zarr-3.5.0
 
 Test the installation
 ~~~~~~~~~~~~~~~~~~~~~
@@ -122,7 +122,7 @@ Now we can test the installation by running the numina command:
 .. code-block:: console
    :class: my-special-block no-copybutton
 
-   numina 0.42.0
+   numina 0.43.0
 
 .. code-block:: console
 
@@ -131,13 +131,13 @@ Now we can test the installation by running the numina command:
 .. code-block:: console
    :class: my-special-block no-copybutton
 
-   INFO: Numina simple recipe runner version 0.42.0
+   INFO: Numina simple recipe runner version 0.43.0
    Instrument: MEGARA
-    version is '0.30'
+    version is '0.31'
     has profile 'Configuration at LICA' uuid=9a86b2b2-3f7d-48ec-8f4f-3780ec967c90
     has profile 'MEGARA@GTC after November 2025' uuid=9f3fecbf-376c-47ae-a188-313b7d829104
-    has profile 'Configuration for the Simulator' uuid=66f2283e-3049-4d4b-8ef1-14d62fcb611d
     has profile 'MEGARA@GTC between 2017 and 2024' uuid=ca3558e3-e50d-4bbc-86bd-da50a0998a48
+    has profile 'Configuration for the Simulator' uuid=66f2283e-3049-4d4b-8ef1-14d62fcb611d
     has profile 'Test component' uuid=4fd05b24-2ed9-457b-b563-a3c618bb1d4c
     has datamodel 'megaradrp.datamodel.MegaraDataModel'
     has pipeline 'default', version 1

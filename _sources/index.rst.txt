@@ -23,11 +23,12 @@ available on this `webpage
 
 .. note::
 
-   MEGARA DRP 0.30 adds quality control of the calibrations, masks of the
-   zero order of the VPH and of the telluric absorption of the calibration
-   lamps, and the automatic
-   measurement of ``extraction_offset``. See :ref:`Changes` and
-   :ref:`Quality_Control`.
+   MEGARA DRP 0.31 converts the images to electrons with the gain of their
+   readout mode, and measures the zero level of the detector in another
+   region. The master biases and the sensitivities made with earlier versions
+   have to be made again. It also measures the width of the arc lines and the
+   shift of the broad lines. See
+   :ref:`Changes` and :ref:`Quality_Control`.
 
 .. toctree::
    :maxdepth: 2
